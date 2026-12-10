@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <tittle> weather app  </tittle>
+    <style>
+      body{ background-color: darkcyan; Arial;text-align: center;margin: top 40px;background#e0f2ff ;}
+      h1{color:#1a3a5a;}
+      input{padding:12px;font size:16px;width:220px;border:none;border-radius:8px}
+      box{background:white;padding:25px auto;border-radius: 12px;box-shadow:0px 0px 10px #aaa;}
+    </style>  
+    </head>
+  <body>
+    <div class="main-box">
+    <h1>weather app </h1>
+    <p>Check weather of any city</p>
+    <input id="city" placeholder="Enter city name-like pune" />
+    <button onclick="getweather()">search></button>
+    <div class="box" id="result">Enter a city to see weather</div>
+    </div>
+<script>
+async function getweather() {
+  let city = document.getElementById("city").value;
+  if(!city){alert("please enter city");return;}
+  document.getElementById("result").innerHTML="Loading...";
+  try {
+    let geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + city + "&count=1&language=en&format=json";
+    let geoRes = await fetch(geoUrl);
+    let geoData = await geoRes.json();
+    if(!geoData.results){document.getElementById("result").innerHTML="City not found";return;}
+    let place = geoData.results[0];
+    let lat = place.latitude;
+    let lon = place.longitude;
+    let url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m";
+    let res = await fetch(url);
+    let data = await res.json();
+    let c = data.current;
+    document.getElementById("result").innerHTML=
+    "<h2>" + place.name + "</h2>" +
+    "<h1>" + c.temperature_2m + "&deg;C</h1>" +
+    "<p>Feel like: " + c.apparent_temperature + "&deg;C</p>" +
+    "<p>Humidity: " + c.relative_humidity_2m + "%</p>" +
+    "<p>Wind: " + c.wind_speed_10m + " km/h</p>";
+  } catch(e) {
+    document.getElementById("result").innerHTML="Error - check internet";
+  }
+}
+</script>
+    </script>
+  </body>
+</html>
